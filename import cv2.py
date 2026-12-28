@@ -1,5 +1,14 @@
 import cv2
 import numpy as np
+from picamera2 import Picamera2
+
+picam2 = Picamera2()
+picam2.configure(
+    picam2.create_video_configuration(
+        main={"format": "RGB888", "size": (640, 480)}
+    )
+)
+picam2.start()
 
 ix,iy,k=200,200,1
 def onMouse(event, x,y, flag, param):
@@ -12,12 +21,9 @@ def onMouse(event, x,y, flag, param):
 cv2.namedWindow("window")
 cv2.setMouseCallback("window", onMouse)
 
-cap = cv2.VideoCapture(0)
-
-
 
 while True:
-    _, frm = cap.read()
+    frm = cv2.cvtColor(picam2.capture_array(), cv2.COLOR_RGB2BGR)
 
     cv2.imshow("window", frm)
 
@@ -30,7 +36,7 @@ old_pts=np.array([ix,iy], dtype='float32').reshape(-1,1,2)
 mask= np.zeros_like(frm)
 
 while True:
-    _, frame2 = cap.read()
+    frame2 = cv2.cvtColor(picam2.capture_array(), cv2.COLOR_RGB2BGR)
 
     new_gray = cv2.cvtColor(frame2, cv2.COLOR_BGR2GRAY)
 
@@ -47,7 +53,7 @@ while True:
     old_pts =new_pts.copy()
     
     if cv2.waitKey(1) == 27:
-        cap.release()
+        picam2.stop()
         cv2.destroyAllWindows()
         break
 
